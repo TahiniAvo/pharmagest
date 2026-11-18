@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant C as Caissier
+    participant V as Vue caisse
+    participant S as Service vente
+    participant K as Service stock
+    participant B as Base SQLite
+    C->>V: Ajouter les articles
+    V->>S: Recalculer le panier
+    C->>V: Confirmer avec clé UUID
+    V->>S: valider_vente()
+    S->>B: Transaction atomique avec clé unique
+    loop Allocation FEFO
+        S->>K: vérifier lot, quantité et stock
+        K->>B: Déduire le lot
+        K->>B: Créer MouvementStock
+    end
+    S->>B: Enregistrer LigneVente et paiement
+    S-->>C: Reçu / facture

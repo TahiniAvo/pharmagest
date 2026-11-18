@@ -1,0 +1,120 @@
+classDiagram
+    Categorie "1" --> "0..*" Medicament : categorie
+    Medicament "1" --> "0..*" LotStock : lots
+    LotStock "1" --> "0..*" MouvementStock : mouvements
+    Utilisateur "1" --> "0..*" MouvementStock : utilisateur
+    Fournisseur "1" --> "0..*" CommandeAchat : commandes
+    Utilisateur "1" --> "0..*" CommandeAchat : cree_par
+    Utilisateur "0..1" --> "0..*" CommandeAchat : valide_par
+    CommandeAchat "1" --> "1..*" LigneAchat : lignes
+    Medicament "1" --> "0..*" LigneAchat : lignes_achat
+    CommandeAchat "1" --> "0..*" ReceptionAchat : receptions
+    Utilisateur "1" --> "0..*" ReceptionAchat : recu_par
+    ReceptionAchat "1" --> "1..*" LigneReception : lignes
+    LigneAchat "1" --> "0..*" LigneReception : lignes_reception
+    LotStock "1" --> "0..*" LigneReception : lignes_reception
+    Client "0..1" --> "0..*" Vente : ventes
+    Utilisateur "1" --> "0..*" Vente : utilisateur
+    Vente "1" --> "1..*" LigneVente : lignes
+    Medicament "1" --> "0..*" LigneVente : lignes_vente
+    LotStock "1" --> "0..*" LigneVente : lignes_vente
+    Vente "1" --> "0..*" Paiement : paiements
+    Utilisateur "1" --> "0..*" Paiement : utilisateur
+    Utilisateur "0..1" --> "0..*" Paiement : confirme_par
+    Vente "1" --> "0..*" RetourVente : retours
+    Utilisateur "1" --> "0..*" RetourVente : utilisateur
+    RetourVente "1" --> "1..*" LigneRetour : lignes
+    LigneVente "1" --> "0..*" LigneRetour : lignes_retour
+
+    class Categorie {
+        +BigAutoField id
+        +CharField nom
+    }
+    class Medicament {
+        +BigAutoField id
+        +ForeignKey categorie
+        +CharField code_barres
+        +DecimalField prix_achat
+        +DecimalField prix_vente
+        +ImageField photo
+    }
+    class LotStock {
+        +BigAutoField id
+        +ForeignKey medicament
+        +CharField numero_lot
+        +DateField date_peremption
+        +PositiveIntegerField quantite_restante
+    }
+    class MouvementStock {
+        +BigAutoField id
+        +ForeignKey lot
+        +ForeignKey utilisateur
+        +CharField type_mouvement
+        +IntegerField quantite
+    }
+    class CommandeAchat {
+        +BigAutoField id
+        +CharField numero
+        +ForeignKey fournisseur
+        +ForeignKey cree_par
+        +ForeignKey valide_par
+        +CharField statut
+    }
+    class LigneAchat {
+        +BigAutoField id
+        +ForeignKey commande
+        +ForeignKey medicament
+        +PositiveIntegerField quantite_commandee
+        +PositiveIntegerField quantite_recue
+    }
+    class ReceptionAchat {
+        +BigAutoField id
+        +CharField numero
+        +ForeignKey commande
+        +ForeignKey recu_par
+    }
+    class LigneReception {
+        +BigAutoField id
+        +ForeignKey reception
+        +ForeignKey ligne_achat
+        +ForeignKey lot
+        +PositiveIntegerField quantite_recue
+    }
+    class Vente {
+        +BigAutoField id
+        +CharField numero
+        +ForeignKey client
+        +ForeignKey utilisateur
+        +UUIDField cle_unicite
+        +DecimalField total
+    }
+    class LigneVente {
+        +BigAutoField id
+        +ForeignKey vente
+        +ForeignKey medicament
+        +ForeignKey lot
+        +PositiveIntegerField quantite
+        +DecimalField prix_unitaire
+    }
+    class Paiement {
+        +BigAutoField id
+        +ForeignKey vente
+        +ForeignKey utilisateur
+        +ForeignKey confirme_par
+        +DecimalField montant
+        +CharField statut
+    }
+    class RetourVente {
+        +BigAutoField id
+        +CharField numero
+        +ForeignKey vente
+        +ForeignKey utilisateur
+        +DecimalField montant_total
+    }
+    class LigneRetour {
+        +BigAutoField id
+        +ForeignKey retour
+        +ForeignKey ligne_vente
+        +PositiveIntegerField quantite
+        +bool remis_en_stock
+    }

@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant U as Gestionnaire
+    participant V as Vue achat
+    participant S as Service achat
+    participant B as Base SQLite
+    participant K as Service stock
+    U->>V: Créer et valider la commande
+    V->>S: valider_commande()
+    S->>B: Conserver valide_par et date_commande
+    S-->>V: Stock inchangé
+    U->>V: Saisir une réception
+    V->>S: enregistrer_reception()
+    S->>B: Transaction atomique
+    loop Chaque ligne
+        S->>K: recevoir_lot()
+        K->>B: Augmenter le lot
+        K->>B: Créer MouvementStock
+    end
+    S-->>V: Statut partiel ou reçu

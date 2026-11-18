@@ -1,0 +1,140 @@
+erDiagram
+    CATEGORIE {
+        bigint id PK
+        varchar nom UK
+    }
+    MEDICAMENT {
+        bigint id PK
+        bigint categorie_id FK
+        varchar code_barres UK
+        decimal prix_achat
+        decimal prix_vente
+    }
+    FOURNISSEUR {
+        bigint id PK
+        varchar nom UK
+        bool actif
+    }
+    CLIENT {
+        bigint id PK
+        varchar nom
+        bool actif
+    }
+    UTILISATEUR {
+        bigint id PK
+        varchar username UK
+        varchar email UK
+        bool is_active
+    }
+    LOT_STOCK {
+        bigint id PK
+        bigint medicament_id FK
+        varchar numero_lot
+        date date_peremption
+        int quantite_restante
+        bool bloque
+    }
+    MOUVEMENT_STOCK {
+        bigint id PK
+        bigint lot_id FK
+        bigint utilisateur_id FK
+        varchar type_mouvement
+        int quantite
+    }
+    COMMANDE_ACHAT {
+        bigint id PK
+        varchar numero UK
+        bigint fournisseur_id FK
+        bigint cree_par_id FK
+        bigint valide_par_id FK "nullable"
+        varchar statut
+    }
+    LIGNE_ACHAT {
+        bigint id PK
+        bigint commande_id FK
+        bigint medicament_id FK
+        int quantite_commandee
+        int quantite_recue
+        decimal prix_achat_unitaire
+    }
+    RECEPTION_ACHAT {
+        bigint id PK
+        varchar numero UK
+        bigint commande_id FK
+        bigint recu_par_id FK
+        datetime date_reception
+    }
+    LIGNE_RECEPTION {
+        bigint id PK
+        bigint reception_id FK
+        bigint ligne_achat_id FK
+        bigint lot_id FK
+        int quantite_recue
+    }
+    VENTE {
+        bigint id PK
+        varchar numero UK
+        bigint client_id FK "nullable"
+        bigint utilisateur_id FK
+        uuid cle_unicite UK
+        decimal total
+        varchar statut
+    }
+    LIGNE_VENTE {
+        bigint id PK
+        bigint vente_id FK
+        bigint medicament_id FK
+        bigint lot_id FK
+        int quantite
+        decimal prix_unitaire
+    }
+    PAIEMENT {
+        bigint id PK
+        bigint vente_id FK
+        bigint utilisateur_id FK
+        bigint confirme_par_id FK "nullable"
+        varchar mode
+        decimal montant
+        varchar statut
+    }
+    RETOUR_VENTE {
+        bigint id PK
+        varchar numero UK
+        bigint vente_id FK
+        bigint utilisateur_id FK
+        decimal montant_total
+        decimal montant_rembourse
+    }
+    LIGNE_RETOUR {
+        bigint id PK
+        bigint retour_id FK
+        bigint ligne_vente_id FK
+        int quantite
+        decimal prix_unitaire
+        bool remis_en_stock
+    }
+
+    CATEGORIE ||--o{ MEDICAMENT : "classifie"
+    MEDICAMENT ||--o{ LOT_STOCK : "possede"
+    LOT_STOCK ||--o{ MOUVEMENT_STOCK : "est modifie par"
+    UTILISATEUR o{--o{ MOUVEMENT_STOCK : "effectue"
+    FOURNISSEUR ||--o{ COMMANDE_ACHAT : "fait l'objet de"
+    UTILISATEUR o{--o{ COMMANDE_ACHAT : "cree ou valide"
+    COMMANDE_ACHAT ||--|{ LIGNE_ACHAT : "contient"
+    MEDICAMENT ||--o{ LIGNE_ACHAT : "est commandé"
+    COMMANDE_ACHAT ||--o{ RECEPTION_ACHAT : "est réceptionnée par"
+    UTILISATEUR o{--o{ RECEPTION_ACHAT : "receptionne"
+    RECEPTION_ACHAT ||--|{ LIGNE_RECEPTION : "contient"
+    LIGNE_ACHAT ||--o{ LIGNE_RECEPTION : "est reçue"
+    LOT_STOCK ||--o{ LIGNE_RECEPTION : "identifie"
+    CLIENT o|--o{ VENTE : "est rattachee"
+    UTILISATEUR o{--o{ VENTE : "realise"
+    VENTE ||--|{ LIGNE_VENTE : "contient"
+    MEDICAMENT ||--o{ LIGNE_VENTE : "est vendu"
+    LOT_STOCK ||--o{ LIGNE_VENTE : "est delivre"
+    VENTE ||--o{ PAIEMENT : "est payee"
+    UTILISATEUR o{--o{ PAIEMENT : "enregistre ou confirme"
+    VENTE o|--o{ RETOUR_VENTE : "fait l'objet de"
+    UTILISATEUR o{--o{ RETOUR_VENTE : "effectue"
+    RETOUR_VENTE ||--|{ LIGNE_RETOUR : "contient"
+    LIGNE_VENTE ||--o{ LIGNE_RETOUR : "est retournee"

@@ -1,0 +1,146 @@
+erDiagram
+    medicaments_categorie {
+        bigint id PK
+        varchar nom UK
+    }
+    medicaments_medicament {
+        bigint id PK
+        varchar nom_commercial
+        bigint categorie_id FK
+        varchar code_barres UK "nullable"
+        decimal prix_achat
+        decimal prix_vente
+        bool actif
+    }
+    stock_lotstock {
+        bigint id PK
+        bigint medicament_id FK
+        varchar numero_lot
+        date date_peremption
+        int quantite_recue
+        int quantite_restante
+        bool bloque
+    }
+    stock_mouvementstock {
+        bigint id PK
+        bigint lot_id FK
+        bigint utilisateur_id FK
+        varchar type_mouvement
+        int quantite
+        int quantite_lot_apres
+        varchar reference
+    }
+    fournisseurs_fournisseur {
+        bigint id PK
+        varchar nom UK
+        bool actif
+    }
+    utilisateurs_utilisateur {
+        bigint id PK
+        varchar username UK
+        varchar email UK
+        bool is_active
+    }
+    achats_commandeachat {
+        bigint id PK
+        varchar numero UK
+        bigint fournisseur_id FK
+        bigint cree_par_id FK
+        bigint valide_par_id FK "nullable"
+        varchar statut
+    }
+    achats_ligneachat {
+        bigint id PK
+        bigint commande_id FK
+        bigint medicament_id FK
+        int quantite_commandee
+        int quantite_recue
+        decimal prix_achat_unitaire
+    }
+    achats_receptionachat {
+        bigint id PK
+        varchar numero UK
+        bigint commande_id FK
+        bigint recu_par_id FK
+        datetime date_reception
+    }
+    achats_lignereception {
+        bigint id PK
+        bigint reception_id FK
+        bigint ligne_achat_id FK
+        bigint lot_id FK
+        int quantite_recue
+    }
+    clients_client {
+        bigint id PK
+        varchar nom
+        varchar telephone
+        bool actif
+    }
+    ventes_vente {
+        bigint id PK
+        varchar numero UK
+        bigint client_id FK "nullable"
+        bigint utilisateur_id FK
+        uuid cle_unicite UK
+        decimal total
+        varchar statut
+    }
+    ventes_lignevente {
+        bigint id PK
+        bigint vente_id FK
+        bigint medicament_id FK
+        bigint lot_id FK
+        int quantite
+        decimal prix_unitaire
+    }
+    ventes_paiement {
+        bigint id PK
+        bigint vente_id FK
+        bigint utilisateur_id FK
+        bigint confirme_par_id FK "nullable"
+        varchar mode
+        decimal montant
+        varchar statut
+    }
+    ventes_retourvente {
+        bigint id PK
+        varchar numero UK
+        bigint vente_id FK
+        bigint utilisateur_id FK
+        decimal montant_total
+        decimal montant_rembourse
+    }
+    ventes_ligneretour {
+        bigint id PK
+        bigint retour_id FK
+        bigint ligne_vente_id FK
+        int quantite
+        decimal prix_unitaire
+        bool remis_en_stock
+    }
+
+    medicaments_categorie ||--o{ medicaments_medicament : categorie_id
+    medicaments_medicament ||--o{ stock_lotstock : medicament_id
+    stock_lotstock ||--o{ stock_mouvementstock : lot_id
+    utilisateurs_utilisateur ||--o{ stock_mouvementstock : utilisateur_id
+    fournisseurs_fournisseur ||--o{ achats_commandeachat : fournisseur_id
+    utilisateurs_utilisateur o{--o{ achats_commandeachat : cree_par_id_valide_par_id
+    achats_commandeachat ||--|{ achats_ligneachat : commande_id
+    medicaments_medicament ||--o{ achats_ligneachat : medicament_id
+    achats_commandeachat ||--o{ achats_receptionachat : commande_id
+    utilisateurs_utilisateur ||--o{ achats_receptionachat : recu_par_id
+    achats_receptionachat ||--|{ achats_lignereception : reception_id
+    achats_ligneachat ||--o{ achats_lignereception : ligne_achat_id
+    stock_lotstock ||--o{ achats_lignereception : lot_id
+    clients_client o|--o{ ventes_vente : client_id
+    utilisateurs_utilisateur ||--o{ ventes_vente : utilisateur_id
+    ventes_vente ||--|{ ventes_lignevente : vente_id
+    medicaments_medicament ||--o{ ventes_lignevente : medicament_id
+    stock_lotstock ||--o{ ventes_lignevente : lot_id
+    ventes_vente ||--o{ ventes_paiement : vente_id
+    utilisateurs_utilisateur o{--o{ ventes_paiement : utilisateur_id_confirme_par_id
+    ventes_vente o|--o{ ventes_retourvente : vente_id
+    utilisateurs_utilisateur ||--o{ ventes_retourvente : utilisateur_id
+    ventes_retourvente ||--|{ ventes_ligneretour : retour_id
+    ventes_lignevente ||--o{ ventes_ligneretour : ligne_vente_id

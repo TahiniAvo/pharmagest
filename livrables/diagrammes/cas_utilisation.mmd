@@ -1,0 +1,14 @@
+flowchart LR
+    A[Administrateur] --> G[Gérer utilisateurs]
+    A --> C[Gérer catalogue]
+    P[Pharmacien] --> C
+    P --> A1[Achats et réceptions]
+    P --> V[Ventes et retours]
+    P --> S[Lots et inventaire]
+    GS[Gestionnaire de stock] --> F[Fournisseurs]
+    GS --> A1
+    GS --> S
+    CA[Caissier] --> V
+    CA --> R[Reçus]
+    RG[Responsable de gestion] --> TB[Tableau de bord]
+    RG --> PDF[Rapports PDF]
