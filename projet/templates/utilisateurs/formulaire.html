@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">{{ titre }}</h1>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "coeur/_formulaire.html" with form=formulaire %}
+          <button type="submit" class="btn btn-success">Enregistrer</button>
+          <a href="{% url 'utilisateurs:liste' %}" class="btn btn-outline-secondary">Annuler</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

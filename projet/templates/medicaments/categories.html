@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titre %}Catégories{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Catégories de médicaments</h1>
+  {% if perms.medicaments.add_categorie %}<a class="btn btn-primary" href="{% url 'medicaments:categorie_creer' %}">Ajouter une catégorie</a>{% endif %}
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-6"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Rechercher une catégorie"></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Rechercher</button></div>
+</form>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Nom</th><th>Description</th><th>Médicaments</th><th></th></tr></thead>
+  <tbody>
+  {% for c in page %}
+    <tr><td>{{ c.nom }}</td><td>{{ c.description|default:"—" }}</td><td>{{ c.nb_medicaments }}</td>
+      <td class="text-end">
+        {% if perms.medicaments.change_categorie %}<a class="btn btn-sm btn-outline-primary" href="{% url 'medicaments:categorie_modifier' c.pk %}">Modifier</a>{% endif %}
+        {% if perms.medicaments.delete_categorie and c.nb_medicaments == 0 %}
+          <form method="post" action="{% url 'medicaments:categorie_supprimer' c.pk %}" class="d-inline" onsubmit="return confirm('Supprimer cette catégorie ?')">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger">Supprimer</button></form>
+        {% endif %}
+      </td></tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-muted">Aucune catégorie.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "stock/_pagination.html" %}
+{% endblock %}

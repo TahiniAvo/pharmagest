@@ -1,0 +1,12 @@
+{# Affichage standard d'un formulaire. Utilisation : {% include "coeur/_formulaire.html" with form=formulaire %} #}
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+{% endif %}
+{% for champ in form %}
+  <div class="mb-3">
+    <label class="form-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+    {{ champ }}
+    {% if champ.help_text %}<div class="form-text">{{ champ.help_text|safe }}</div>{% endif %}
+    {% for erreur in champ.errors %}<div class="text-danger small">{{ erreur }}</div>{% endfor %}
+  </div>
+{% endfor %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Inventaire d'un lot{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Inventaire physique</h1>
+<div class="card mb-3"><div class="card-body">
+  <p class="mb-1"><strong>{{ lot.medicament.nom_commercial }}</strong> {{ lot.medicament.dosage }}</p>
+  <p class="mb-1">Lot : {{ lot.numero_lot }} — péremption : {{ lot.date_peremption|date:"d/m/Y" }}</p>
+  <p class="mb-0">Quantité enregistrée : <strong>{{ lot.quantite_restante }}</strong></p>
+</div></div>
+<form method="post" class="col-md-6">{% csrf_token %}
+  {% include "stock/_champs.html" %}
+  <button class="btn btn-primary" onclick="return confirm('Confirmer la correction du stock ?')">Enregistrer la correction</button>
+  <a class="btn btn-secondary" href="{% url 'stock:lots' %}">Annuler</a>
+</form>
+{% endblock %}

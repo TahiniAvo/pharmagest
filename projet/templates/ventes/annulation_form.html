@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titre %}Annuler la vente{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Annuler la vente {{ vente.numero }}</h1>
+<div class="alert alert-warning">
+  La vente ne sera pas supprimée : une opération d'annulation traçable sera créée.
+  Les produits dont le lot est encore valide seront remis en stock.
+</div>
+<form method="post" class="card card-body" style="max-width:500px">
+  {% csrf_token %}
+  {% include "stock/_champs.html" with form=formulaire %}
+  <div class="d-flex gap-2">
+    <button class="btn btn-danger"
+            onclick="return confirm('Confirmer l’annulation de cette vente ?')">Annuler la vente</button>
+    <a class="btn btn-outline-secondary" href="{% url 'ventes:detail' vente.pk %}">Retour</a>
+  </div>
+</form>
+{% endblock %}

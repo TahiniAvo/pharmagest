@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titre %}Réception {{ reception.numero }}{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Réception {{ reception.numero }}
+  <span class="badge text-bg-success">Enregistrée</span></h1>
+<div class="mb-3">
+  {% if perms.achats.view_receptionachat %}
+    <a class="btn btn-outline-secondary" href="{% url 'rapports:bon_reception_pdf' reception.pk %}" target="_blank">Bon de réception PDF</a>
+  {% endif %}
+</div>
+<p>Commande : <a href="{% url 'achats:detail' reception.commande.pk %}">{{ reception.commande.numero }}</a> —
+   Fournisseur : {{ reception.commande.fournisseur.nom }}<br>
+   Reçue le {{ reception.date_reception|date:"d/m/Y" }} par {{ reception.recu_par }}
+   {% if reception.note %}<br>Note : {{ reception.note }}{% endif %}</p>
+<table class="table table-striped">
+  <thead><tr><th>Médicament</th><th>Quantité</th><th>N° de lot</th><th>Péremption</th></tr></thead>
+  <tbody>
+  {% for l in lignes %}<tr><td>{{ l.ligne_achat.medicament.nom_commercial }}</td><td>{{ l.quantite_recue }}</td><td>{{ l.lot.numero_lot }}</td><td>{{ l.lot.date_peremption|date:"d/m/Y" }}</td></tr>{% endfor %}
+  </tbody>
+</table>
+<p class="text-muted">Une réception enregistrée est définitive : elle ne peut être ni modifiée ni supprimée.</p>
+<a href="{% url 'achats:detail' reception.commande.pk %}">&larr; Retour à la commande</a>
+{% endblock %}

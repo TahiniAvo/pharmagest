@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block titre %}Caisse{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3"><i class="bi bi-cash-register"></i> Caisse</h1>
+<div class="row g-4">
+  
+  <div class="col-lg-7">
+    <form method="post" action="{% url 'ventes:ajouter_code_barres' %}" class="input-group mb-3">
+      {% csrf_token %}
+      <input type="text" name="code" class="form-control" autofocus
+             placeholder="Scanner ou saisir un code-barres puis Entrée">
+      <button class="btn btn-outline-dark" type="submit">Ajouter</button>
+    </form>
+
+    <form method="get" class="input-group mb-3">
+      <input type="text" name="q" value="{{ texte }}" class="form-control"
+             placeholder="Rechercher un médicament par nom ou code-barres">
+      <button class="btn btn-primary" type="submit">Rechercher</button>
+    </form>
+
+    {% if texte %}
+      {% if resultats %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead><tr>
+            <th>Médicament</th><th>Prix</th><th>Stock</th><th>Lot</th><th>Qté</th><th></th>
+          </tr></thead>
+          <tbody>
+          {% for m in resultats %}
+            <tr>
+              <td>
+                {{ m.nom_commercial }}<br><small class="text-muted">{{ m.dosage }}</small>
+                <form id="ajout-{{ m.pk }}" method="post" action="{% url 'ventes:ajouter_panier' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="medicament" value="{{ m.pk }}">
+                </form>
+              </td>
+              <td>{{ m.prix_vente|floatformat:2 }}</td>
+              <td>
+                {% if m.stock_calcule > 0 %}<span class="badge bg-success">{{ m.stock_calcule }}</span>
+                {% else %}<span class="badge bg-danger">Rupture</span>{% endif %}
+              </td>
+              <td>
+                <select name="lot" form="ajout-{{ m.pk }}" class="form-select form-select-sm">
+                  <option value="">Automatique (FEFO)</option>
+                  {% for lot in m.lots_disponibles %}
+                  <option value="{{ lot.pk }}">{{ lot.numero_lot }} - périme {{ lot.date_peremption|date:"d/m/Y" }} ({{ lot.quantite_restante }})</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td style="width:90px">
+                <input type="number" name="quantite" form="ajout-{{ m.pk }}" value="1" min="1"
+                       class="form-control form-control-sm">
+              </td>
+              <td>
+                <button class="btn btn-sm btn-success" type="submit" form="ajout-{{ m.pk }}"
+                        {% if m.stock_calcule == 0 %}disabled{% endif %}>Ajouter</button>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="alert alert-warning">Aucun médicament actif trouvé.</div>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header fw-bold">Panier</div>
+      <div class="card-body p-2">
+        {% if lignes %}
+        <table class="table table-sm align-middle mb-2">
+          <thead><tr><th>Article</th><th>Qté</th><th class="text-end">Sous-total</th><th></th></tr></thead>
+          <tbody>
+          {% for l in lignes %}
+            <tr>
+              <td>{{ l.medicament.nom_commercial }}<br>
+                <small class="text-muted">
+                  {{ l.prix_unitaire|floatformat:2 }} -
+                  {% if l.lot %}lot {{ l.lot.numero_lot }}{% else %}lot automatique (FEFO){% endif %}
+                </small></td>
+              <td style="width:110px">
+                <form method="post" action="{% url 'ventes:modifier_panier' l.index %}" class="d-flex gap-1">
+                  {% csrf_token %}
+                  <input type="number" name="quantite" value="{{ l.quantite }}" min="1" class="form-control form-control-sm">
+                  <button class="btn btn-sm btn-outline-secondary" title="Mettre à jour">OK</button>
+                </form>
+              </td>
+              <td class="text-end">{{ l.sous_total|floatformat:2 }}</td>
+              <td>
+                <form method="post" action="{% url 'ventes:retirer_panier' l.index %}">
+                  {% csrf_token %}
+                  <button class="btn btn-sm btn-outline-danger" title="Retirer">&times;</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+          <tfoot><tr class="fw-bold fs-5">
+            <td colspan="2">Total</td><td class="text-end">{{ total|floatformat:2 }} Ar</td><td></td>
+          </tr></tfoot>
+        </table>
+        <div class="d-flex gap-2">
+          <a href="{% url 'ventes:validation' %}" class="btn btn-primary flex-grow-1">Valider la vente</a>
+          <form method="post" action="{% url 'ventes:vider_panier' %}"
+                onsubmit="return confirm('Vider tout le panier ?')">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger">Vider</button>
+          </form>
+        </div>
+        {% else %}
+          <p class="text-muted text-center my-4">Le panier est vide.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

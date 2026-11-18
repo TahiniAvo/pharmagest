@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block titre %}Accès interdit{% endblock %}
+{% block contenu %}
+  {% include "composants/_etat_vide.html" with icone="bi-shield-lock" message="Accès interdit : vous n'avez pas la permission d'utiliser cette fonction. Contactez l'administrateur si vous pensez que c'est une erreur." %}
+{% endblock %}

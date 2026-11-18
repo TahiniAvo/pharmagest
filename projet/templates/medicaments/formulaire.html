@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre_page }}{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">{{ titre_page }}</h1>
+<form method="post" enctype="multipart/form-data" class="col-lg-7">{% csrf_token %}
+  {% include "stock/_champs.html" %}
+  <button class="btn btn-primary">Enregistrer</button>
+  <a class="btn btn-secondary" href="{% url 'medicaments:liste' %}">Annuler</a>
+</form>
+{% endblock %}

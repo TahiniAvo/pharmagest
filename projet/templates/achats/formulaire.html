@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre_page }}{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">{{ titre_page }}</h1>
+<form method="post">{% csrf_token %}
+  <div class="col-md-6">{% include "stock/_champs.html" %}</div>
+
+  <h2 class="h5">Lignes de la commande</h2>
+  {% for erreur in formset.non_form_errors %}<div class="alert alert-danger">{{ erreur }}</div>{% endfor %}
+  {{ formset.management_form }}
+  <table class="table align-middle">
+    <thead><tr><th>Médicament</th><th>Quantité</th><th>Prix d'achat unitaire</th><th>Supprimer</th></tr></thead>
+    <tbody id="corps-lignes">
+    {% for f in formset %}
+      <tr>
+        <td>{% for h in f.hidden_fields %}{{ h }}{% endfor %}{{ f.medicament }}<div class="text-danger small">{{ f.medicament.errors }}</div></td>
+        <td>{{ f.quantite_commandee }}<div class="text-danger small">{{ f.quantite_commandee.errors }}</div></td>
+        <td>{{ f.prix_achat_unitaire }}<div class="text-danger small">{{ f.prix_achat_unitaire.errors }}</div></td>
+        <td>{% if f.DELETE %}{{ f.DELETE }}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <button type="button" id="ajouter-ligne" class="btn btn-outline-secondary mb-3">+ Ajouter une ligne</button>
+
+  <template id="modele-ligne">
+    <tr>
+      <td>{% for h in formset.empty_form.hidden_fields %}{{ h }}{% endfor %}{{ formset.empty_form.medicament }}</td>
+      <td>{{ formset.empty_form.quantite_commandee }}</td>
+      <td>{{ formset.empty_form.prix_achat_unitaire }}</td>
+      <td></td>
+    </tr>
+  </template>
+
+  <div>
+    <button class="btn btn-primary">Enregistrer</button>
+    <a class="btn btn-secondary" href="{% url 'achats:liste' %}">Annuler</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Ajoute une ligne vide au formulaire de commande.
+  const compteur = document.getElementById("id_lignes-TOTAL_FORMS");
+  document.getElementById("ajouter-ligne").addEventListener("click", function () {
+    const numero = parseInt(compteur.value);
+    const html = document.getElementById("modele-ligne").innerHTML.replace(/__prefix__/g, numero);
+    document.getElementById("corps-lignes").insertAdjacentHTML("beforeend", html);
+    compteur.value = numero + 1;
+  });
+</script>
+{% endblock %}

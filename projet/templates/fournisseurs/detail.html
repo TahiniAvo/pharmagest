@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titre %}{{ fournisseur.nom }}{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <h1 class="h3">{{ fournisseur.nom }}
+    {% if fournisseur.actif %}<span class="badge text-bg-success">Actif</span>{% else %}<span class="badge text-bg-secondary">Inactif</span>{% endif %}</h1>
+  <div class="d-flex gap-2">
+    {% if perms.fournisseurs.change_fournisseur %}
+      <a class="btn btn-primary" href="{% url 'fournisseurs:modifier' fournisseur.pk %}">Modifier</a>
+      <form method="post" action="{% url 'fournisseurs:basculer' fournisseur.pk %}">{% csrf_token %}
+        <button class="btn btn-outline-warning">{% if fournisseur.actif %}Désactiver{% else %}Activer{% endif %}</button></form>
+    {% endif %}
+    {% if perms.fournisseurs.delete_fournisseur %}
+      <form method="post" action="{% url 'fournisseurs:supprimer' fournisseur.pk %}" onsubmit="return confirm('Supprimer ce fournisseur ?')">{% csrf_token %}
+        <button class="btn btn-outline-danger">Supprimer</button></form>
+    {% endif %}
+  </div>
+</div>
+<table class="table table-sm col-md-6">
+  <tr><th>Adresse</th><td>{{ fournisseur.adresse|default:"—" }}</td></tr>
+  <tr><th>Téléphone</th><td>{{ fournisseur.telephone|default:"—" }}</td></tr>
+  <tr><th>E-mail</th><td>{{ fournisseur.email|default:"—" }}</td></tr>
+  <tr><th>N° fiscal</th><td>{{ fournisseur.numero_fiscal|default:"—" }}</td></tr>
+  <tr><th>Contact principal</th><td>{{ fournisseur.contact_principal|default:"—" }}</td></tr>
+</table>
+
+<h2 class="h5 mt-4">Historique des achats</h2>
+<p>Montant commandé (hors annulées) : <strong>{{ total_commande|floatformat:2 }} Ar</strong> —
+   montant réceptionné : <strong>{{ total_recu|floatformat:2 }} Ar</strong></p>
+<table class="table table-sm table-striped">
+  <thead><tr><th>N°</th><th>Statut</th><th>Commandé</th><th>Réceptionné</th></tr></thead>
+  <tbody>
+  {% for c in commandes %}<tr><td><a href="{% url 'achats:detail' c.pk %}">{{ c.numero }}</a></td><td>{{ c.get_statut_display }}</td>
+    <td>{{ c.total_calcule|floatformat:2 }} Ar</td><td>{{ c.recu_calcule|floatformat:2 }} Ar</td></tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-muted">Aucune commande.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

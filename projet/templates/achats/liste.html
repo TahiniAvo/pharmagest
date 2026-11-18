@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titre %}Achats{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Commandes d'achat</h1>
+  <div>
+    <a class="btn btn-outline-secondary" href="{% url 'achats:receptions' %}">Réceptions</a>
+    {% if perms.achats.add_commandeachat %}<a class="btn btn-primary" href="{% url 'achats:creer' %}">Nouvelle commande</a>{% endif %}
+  </div>
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="N° ou fournisseur"></div>
+  <div class="col-md-3">
+    <select name="statut" class="form-select"><option value="">Tous les statuts</option>
+      {% for valeur, libelle in statuts %}<option value="{{ valeur }}" {% if statut == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="fournisseur" class="form-select"><option value="">Tous les fournisseurs</option>
+      {% for f in fournisseurs %}<option value="{{ f.pk }}" {% if fournisseur == f.pk|stringformat:"s" %}selected{% endif %}>{{ f.nom }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filtrer</button></div>
+</form>
+<table class="table table-striped align-middle">
+  <thead><tr><th>N°</th><th>Fournisseur</th><th>Date</th><th>Statut</th><th>Montant</th><th></th></tr></thead>
+  <tbody>
+  {% for c in page %}
+    <tr><td>{{ c.numero }}</td><td>{{ c.fournisseur.nom }}</td><td>{{ c.date_creation|date:"d/m/Y" }}</td>
+      <td>{{ c.get_statut_display }}</td><td>{{ c.total_calcule|floatformat:2 }} Ar</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'achats:detail' c.pk %}">Voir</a></td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted">Aucune commande.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "stock/_pagination.html" %}
+{% endblock %}

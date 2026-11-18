@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titre %}Mouvements de stock{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Historique des mouvements de stock</h1>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Médicament, lot ou référence"></div>
+  <div class="col-md-3">
+    <select name="type" class="form-select">
+      <option value="">Tous les types</option>
+      {% for valeur, libelle in types %}<option value="{{ valeur }}" {% if type == valeur %}selected{% endif %}>{{ libelle }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filtrer</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-sm table-striped">
+  <thead><tr><th>Date</th><th>Médicament</th><th>Lot</th><th>Type</th><th>Quantité</th><th>Référence</th><th>Motif</th><th>Utilisateur</th></tr></thead>
+  <tbody>
+  {% for m in page %}
+    <tr>
+      <td>{{ m.date_mouvement|date:"d/m/Y H:i" }}</td>
+      <td>{{ m.lot.medicament.nom_commercial }}</td>
+      <td>{{ m.lot.numero_lot }}</td>
+      <td>{{ m.get_type_mouvement_display }}</td>
+      <td class="{% if m.quantite > 0 %}text-success{% else %}text-danger{% endif %}">{% if m.quantite > 0 %}+{% endif %}{{ m.quantite }}</td>
+      <td>{{ m.reference }}</td><td>{{ m.motif }}</td><td>{{ m.utilisateur }}</td>
+    </tr>
+  {% empty %}<tr><td colspan="8" class="text-center text-muted">Aucun mouvement.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "stock/_pagination.html" %}
+{% endblock %}

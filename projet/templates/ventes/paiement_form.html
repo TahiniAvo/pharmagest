@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titre %}Ajouter un paiement{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Paiement - vente {{ vente.numero }}</h1>
+<p>Reste à payer : <strong>{{ vente.reste_a_payer|floatformat:2 }} Ar</strong></p>
+<form method="post" class="card card-body" style="max-width:500px">
+  {% csrf_token %}
+  {% include "stock/_champs.html" with form=formulaire %}
+  <div class="d-flex gap-2">
+    <button class="btn btn-success">Enregistrer</button>
+    <a class="btn btn-outline-secondary" href="{% url 'ventes:detail' vente.pk %}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

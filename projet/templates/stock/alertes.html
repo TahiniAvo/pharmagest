@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titre %}Alertes de stock{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Alertes de stock et de péremption</h1>
+  <form method="get" class="d-flex gap-2">
+    <select name="jours" class="form-select" onchange="this.form.submit()">
+      <option value="30" {% if jours == 30 %}selected{% endif %}>Péremption sous 30 jours</option>
+      <option value="60" {% if jours == 60 %}selected{% endif %}>Péremption sous 60 jours</option>
+      <option value="90" {% if jours == 90 %}selected{% endif %}>Péremption sous 90 jours</option>
+    </select>
+  </form>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card border-danger"><div class="card-header bg-danger text-white">Ruptures de stock ({{ ruptures.count }})</div>
+      <ul class="list-group list-group-flush">
+        {% for m in ruptures %}<li class="list-group-item"><a href="{% url 'medicaments:detail' m.pk %}">{{ m.nom_commercial }}</a> {{ m.dosage }}</li>
+        {% empty %}<li class="list-group-item text-muted">Aucune rupture.</li>{% endfor %}
+      </ul></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-warning"><div class="card-header bg-warning">Stocks faibles ({{ stocks_faibles.count }})</div>
+      <ul class="list-group list-group-flush">
+        {% for m in stocks_faibles %}<li class="list-group-item d-flex justify-content-between">
+          <a href="{% url 'medicaments:detail' m.pk %}">{{ m.nom_commercial }}</a><span>{{ m.stock_calcule }} / seuil {{ m.seuil_alerte }}</span></li>
+        {% empty %}<li class="list-group-item text-muted">Aucun stock faible.</li>{% endfor %}
+      </ul></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-warning"><div class="card-header bg-warning">Péremptions proches ({{ proches.count }})</div>
+      <ul class="list-group list-group-flush">
+        {% for lot in proches %}<li class="list-group-item d-flex justify-content-between">
+          <span>{{ lot.medicament.nom_commercial }} — lot {{ lot.numero_lot }} ({{ lot.quantite_restante }})</span>
+          <span>{{ lot.date_peremption|date:"d/m/Y" }}</span></li>
+        {% empty %}<li class="list-group-item text-muted">Aucun lot concerné.</li>{% endfor %}
+      </ul></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-danger"><div class="card-header bg-danger text-white">Lots périmés en stock ({{ perimes.count }})</div>
+      <ul class="list-group list-group-flush">
+        {% for lot in perimes %}<li class="list-group-item d-flex justify-content-between">
+          <span>{{ lot.medicament.nom_commercial }} — lot {{ lot.numero_lot }} ({{ lot.quantite_restante }})</span>
+          <span class="text-danger">{{ lot.date_peremption|date:"d/m/Y" }}</span></li>
+        {% empty %}<li class="list-group-item text-muted">Aucun lot périmé.</li>{% endfor %}
+      </ul></div>
+  </div>
+</div>
+{% endblock %}

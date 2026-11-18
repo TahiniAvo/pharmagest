@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titre %}Fournisseurs{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Fournisseurs</h1>
+  {% if perms.fournisseurs.add_fournisseur %}<a class="btn btn-primary" href="{% url 'fournisseurs:creer' %}">Ajouter un fournisseur</a>{% endif %}
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Nom ou téléphone"></div>
+  <div class="col-md-3">
+    <select name="statut" class="form-select">
+      <option value="">Tous</option>
+      <option value="actif" {% if statut == "actif" %}selected{% endif %}>Actifs</option>
+      <option value="inactif" {% if statut == "inactif" %}selected{% endif %}>Inactifs</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filtrer</button></div>
+</form>
+<table class="table table-striped align-middle">
+  <thead><tr><th>Nom</th><th>Téléphone</th><th>E-mail</th><th>Contact</th><th>Statut</th><th></th></tr></thead>
+  <tbody>
+  {% for f in page %}
+    <tr><td><a href="{% url 'fournisseurs:detail' f.pk %}">{{ f.nom }}</a></td><td>{{ f.telephone }}</td><td>{{ f.email }}</td><td>{{ f.contact_principal }}</td>
+      <td>{% if f.actif %}<span class="badge text-bg-success">Actif</span>{% else %}<span class="badge text-bg-secondary">Inactif</span>{% endif %}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'fournisseurs:detail' f.pk %}">Voir</a></td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted">Aucun fournisseur.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "stock/_pagination.html" %}
+{% endblock %}

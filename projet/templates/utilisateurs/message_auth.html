@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="text-center py-5">
+  <h1 class="h3">{{ titre }}</h1>
+  <p>{{ texte }}</p>
+  {% if lien_connexion %}
+    <a href="{% url 'utilisateurs:connexion' %}" class="btn btn-success">Se connecter</a>
+  {% else %}
+    <a href="{% url 'coeur:accueil' %}" class="btn btn-success">Retour à l'accueil</a>
+  {% endif %}
+</div>
+{% endblock %}

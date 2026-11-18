@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titre %}Stock — lots{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Stock : lots et péremptions</h1>
+  <div>
+    <a class="btn btn-outline-warning" href="{% url 'stock:alertes' %}">Alertes</a>
+    <a class="btn btn-outline-secondary" href="{% url 'stock:mouvements' %}">Mouvements</a>
+  </div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Médicament ou numéro de lot"></div>
+  <div class="col-md-3">
+    <select name="etat" class="form-select">
+      <option value="en_stock" {% if etat == "en_stock" %}selected{% endif %}>Lots en stock</option>
+      <option value="perime" {% if etat == "perime" %}selected{% endif %}>Lots périmés</option>
+      <option value="bloque" {% if etat == "bloque" %}selected{% endif %}>Lots bloqués</option>
+      <option value="epuise" {% if etat == "epuise" %}selected{% endif %}>Lots épuisés</option>
+      <option value="tous" {% if etat == "tous" %}selected{% endif %}>Tous</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filtrer</button></div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+  <thead><tr><th>Médicament</th><th>Lot</th><th>Péremption</th><th>Reçu</th><th>Restant</th><th>État</th><th></th></tr></thead>
+  <tbody>
+  {% for lot in page %}
+    <tr>
+      <td><a href="{% url 'medicaments:detail' lot.medicament.pk %}">{{ lot.medicament.nom_commercial }}</a></td>
+      <td>{{ lot.numero_lot }}</td>
+      <td>{{ lot.date_peremption|date:"d/m/Y" }}</td>
+      <td>{{ lot.quantite_recue }}</td>
+      <td>{{ lot.quantite_restante }}</td>
+      <td><span class="badge text-bg-{{ lot.etat_classe }}">{{ lot.etat_libelle }}</span></td>
+      <td class="text-end">
+        {% if perms.stock.change_lotstock %}
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'stock:ajuster' lot.pk %}">Inventaire</a>
+          <form method="post" action="{% url 'stock:bloquer' lot.pk %}" class="d-inline">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-dark">{% if lot.bloque %}Débloquer{% else %}Bloquer{% endif %}</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="text-center text-muted">Aucun lot trouvé.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "stock/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titre %}Clients{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Clients</h1>
+  {% if perms.clients.add_client %}
+    <a class="btn btn-primary" href="{% url 'clients:creer' %}">Ajouter un client</a>
+  {% endif %}
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-6">
+    <input type="search" name="q" value="{{ q }}" class="form-control"
+           placeholder="Nom ou téléphone">
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Téléphone</th>
+        <th>Adresse</th>
+        <th>Statut</th>
+        <th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for client in page %}
+      <tr>
+        <td><a href="{% url 'clients:detail' client.pk %}">{{ client.nom }}</a></td>
+        <td>{{ client.telephone|default:"—" }}</td>
+        <td>{{ client.adresse|default:"—" }}</td>
+        <td>
+          {% if client.actif %}
+            <span class="badge text-bg-success">Actif</span>
+          {% else %}
+            <span class="badge text-bg-secondary">Inactif</span>
+          {% endif %}
+        </td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-primary"
+             href="{% url 'clients:detail' client.pk %}">Voir</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="text-center text-muted">Aucun client.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "stock/_pagination.html" %}
+{% endblock %}

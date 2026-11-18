@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Tableau de bord</h1>
+{% if perms.ventes.view_vente or perms.achats.view_commandeachat or perms.medicaments.view_medicament or perms.stock.view_lotstock or perms.utilisateurs.voir_tableau_de_bord %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-muted">Médicaments actifs</div><div class="fs-3 fw-bold">{{ nombre_medicaments }}</div></div></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-muted">Ventes du jour</div><div class="fs-3 fw-bold">{{ ventes_du_jour }}</div><div>{{ montant_jour|floatformat:2 }} Ar</div></div></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-muted">Stocks faibles</div><div class="fs-3 fw-bold">{{ stocks_faibles|length }}</div></div></div></div>
+  <div class="col-md-3"><div class="card border-0 shadow-sm"><div class="card-body"><div class="text-muted">Péremptions proches</div><div class="fs-3 fw-bold">{{ lots_proches|length }}</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">Alertes de stock</h2>
+      <p>Ruptures : <strong>{{ ruptures|length }}</strong></p>
+      <p>Stocks faibles : <strong>{{ stocks_faibles|length }}</strong></p>
+      <p>Lots périmés : <strong>{{ lots_perimes|length }}</strong></p>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">Activité des 30 derniers jours</h2>
+      <p>Achats : <strong>{{ achats_mois|floatformat:2 }} Ar</strong></p>
+      <p>Encaissements du jour : <strong>{{ encaissements_jour|floatformat:2 }} Ar</strong></p>
+    </div></div>
+  </div>
+</div>
+<div class="card border-0 shadow-sm mt-3">
+  <div class="card-body">
+    <h2 class="h5">Produits les plus vendus (30 derniers jours)</h2>
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Produit</th><th>Quantité vendue</th><th>Montant</th></tr></thead>
+      <tbody>
+      {% for produit in top_produits %}
+        <tr><td>{{ produit.medicament__nom_commercial }}</td><td>{{ produit.quantite_vendue }}</td><td>{{ produit.montant|floatformat:2 }} Ar</td></tr>
+      {% empty %}
+        <tr><td colspan="3" class="text-muted">Aucune vente sur la période.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<a class="btn btn-outline-primary mt-3" href="{% url 'rapports:index' %}">Rapports PDF</a>
+{% else %}
+<p class="text-muted">Aucun indicateur n'est disponible pour votre profil.</p>
+{% endif %}
+{% endblock %}

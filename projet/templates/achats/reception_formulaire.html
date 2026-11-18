@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titre %}Réception — commande {{ commande.numero }}{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Réception de la commande {{ commande.numero }}</h1>
+<p class="text-muted">Saisissez les quantités réellement reçues, avec le numéro de lot et la date de péremption.
+   L'enregistrement est <strong>définitif</strong> : le stock est mis à jour immédiatement.</p>
+<form method="post" id="form-reception">{% csrf_token %}
+  <input type="hidden" name="jeton" value="{{ jeton }}">
+  {% for erreur in formset.non_form_errors %}<div class="alert alert-danger">{{ erreur }}</div>{% endfor %}
+  {{ formset.management_form }}
+  <div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Médicament</th><th>Commandé</th><th>Déjà reçu</th><th>Quantité reçue</th><th>N° de lot</th><th>Péremption</th></tr></thead>
+    <tbody>
+    {% for f in formset %}
+      <tr>
+        <td>{{ f.ligne_achat_id }}{{ f.ligne.medicament.nom_commercial }} {{ f.ligne.medicament.dosage }}
+            {% for erreur in f.non_field_errors %}<div class="text-danger small">{{ erreur }}</div>{% endfor %}</td>
+        <td>{{ f.ligne.quantite_commandee }}</td>
+        <td>{{ f.ligne.quantite_recue }}</td>
+        <td>{{ f.quantite }}<div class="text-danger small">{{ f.quantite.errors }}</div></td>
+        <td>{{ f.numero_lot }}<div class="text-danger small">{{ f.numero_lot.errors }}</div></td>
+        <td>{{ f.date_peremption }}<div class="text-danger small">{{ f.date_peremption.errors }}</div></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="col-md-6">{% include "stock/_champs.html" %}</div>
+  <button class="btn btn-success" id="bouton-reception">Enregistrer la réception</button>
+  <a class="btn btn-secondary" href="{% url 'achats:detail' commande.pk %}">Annuler</a>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Confirmation, puis blocage du bouton pour éviter un double envoi.
+  document.getElementById("form-reception").addEventListener("submit", function (evenement) {
+    if (!confirm("Enregistrer la réception ? Le stock sera augmenté.")) {
+      evenement.preventDefault();
+      return;
+    }
+    document.getElementById("bouton-reception").disabled = true;
+  });
+</script>
+{% endblock %}

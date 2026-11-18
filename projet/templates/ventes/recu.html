@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titre %}Reçu {{ recu.numero }}{% endblock %}
+{% block contenu %}
+<style>@media print { nav, .navbar, .d-print-none { display: none !important; } }</style>
+<div class="mx-auto" style="max-width: 480px;">
+  <div class="text-center mb-3">
+    <h2 class="h4 mb-0">{{ recu.pharmacie.nom }}</h2>
+    <small>{{ recu.pharmacie.adresse }} {{ recu.pharmacie.telephone }}</small>
+  </div>
+  <p class="mb-0"><strong>Reçu n° {{ recu.numero }}</strong></p>
+  <p class="mb-0">Date : {{ recu.date|date:"d/m/Y H:i" }}</p>
+  <p class="mb-0">Caissier : {{ recu.caissier }}</p>
+  <p>Client : {{ recu.client }}</p>
+  <table class="table table-sm">
+    <thead><tr><th>Désignation</th><th>Qté</th><th class="text-end">P.U.</th><th class="text-end">Total</th></tr></thead>
+    <tbody>
+    {% for l in recu.lignes %}
+      <tr><td>{{ l.designation }} {{ l.dosage }}<br><small class="text-muted">Lot {{ l.numero_lot }}</small></td>
+          <td>{{ l.quantite }}</td>
+          <td class="text-end">{{ l.prix_unitaire|floatformat:2 }}</td>
+          <td class="text-end">{{ l.sous_total|floatformat:2 }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr class="fw-bold"><td colspan="3">TOTAL</td><td class="text-end">{{ recu.total|floatformat:2 }}</td></tr>
+      {% if recu.total_retourne %}
+      <tr><td colspan="3">Retours</td><td class="text-end">- {{ recu.total_retourne|floatformat:2 }}</td></tr>
+      <tr class="fw-bold"><td colspan="3">TOTAL NET</td><td class="text-end">{{ recu.total_net|floatformat:2 }}</td></tr>
+      {% endif %}
+    </tfoot>
+  </table>
+  <p class="mb-1"><strong>Paiements :</strong></p>
+  <ul class="small">
+    {% for p in recu.paiements %}
+      <li>{{ p.mode }} : {{ p.montant|floatformat:2 }} ({{ p.statut }})</li>
+    {% endfor %}
+  </ul>
+  <p>Payé (confirmé) : {{ recu.total_paye|floatformat:2 }} - Reste : {{ recu.reste_a_payer|floatformat:2 }}
+     ({{ recu.statut_paiement }})</p>
+  <p class="text-center small">Merci de votre visite.</p>
+  <div class="d-print-none d-flex gap-2">
+    <button class="btn btn-dark" onclick="window.print()">Imprimer</button>
+    <a href="{% url 'ventes:detail' vente.pk %}" class="btn btn-outline-secondary">Retour à la vente</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titre %}Utilisateurs{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Utilisateurs</h1>
+  {% if perms.utilisateurs.add_utilisateur %}
+    <a href="{% url 'utilisateurs:creer' %}" class="btn btn-success">Nouvel utilisateur</a>
+  {% endif %}
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-6"><input type="search" name="q" value="{{ recherche }}" placeholder="Rechercher par nom, identifiant ou e-mail"></div>
+  <div class="col-auto"><button class="btn btn-outline-success">Rechercher</button></div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle bg-white">
+    <thead><tr><th>Identifiant</th><th>Nom</th><th>E-mail</th><th>Rôles</th><th>État</th><th></th></tr></thead>
+    <tbody>
+    {% for u in page %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.get_full_name }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.roles|join:", " }}</td>
+        <td>{% if u.is_active %}<span class="badge bg-success">Actif</span>{% else %}<span class="badge bg-secondary">Désactivé</span>{% endif %}</td>
+        <td class="text-end">
+          {% if perms.utilisateurs.change_utilisateur %}
+            <a href="{% url 'utilisateurs:modifier' u.pk %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+            <form method="post" action="{% url 'utilisateurs:basculer_activation' u.pk %}" class="d-inline"
+                  onsubmit="return confirm('Confirmer le changement d\'état de ce compte ?');">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-outline-warning">{% if u.is_active %}Désactiver{% else %}Activer{% endif %}</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="text-center text-muted">Aucun utilisateur trouvé.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "coeur/_pagination.html" with page=page recherche=recherche %}
+{% endblock %}

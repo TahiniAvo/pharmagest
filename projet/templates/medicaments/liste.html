@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titre %}Médicaments{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Médicaments</h1>
+  <div>
+    <a class="btn btn-outline-secondary" href="{% url 'medicaments:categories' %}">Catégories</a>
+    {% if perms.medicaments.add_medicament %}<a class="btn btn-primary" href="{% url 'medicaments:creer' %}">Ajouter un médicament</a>{% endif %}
+  </div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Nom ou code-barres"></div>
+  <div class="col-md-2">
+    <select name="categorie" class="form-select"><option value="">Toutes catégories</option>
+      {% for c in categories %}<option value="{{ c.pk }}" {% if categorie == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.nom }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="statut" class="form-select">
+      <option value="actif" {% if statut == "actif" %}selected{% endif %}>Actifs</option>
+      <option value="archive" {% if statut == "archive" %}selected{% endif %}>Archivés</option>
+      <option value="tous" {% if statut == "tous" %}selected{% endif %}>Tous</option>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="tri" class="form-select">
+      <option value="nom" {% if tri == "nom" %}selected{% endif %}>Nom (A → Z)</option>
+      <option value="-nom" {% if tri == "-nom" %}selected{% endif %}>Nom (Z → A)</option>
+      <option value="prix" {% if tri == "prix" %}selected{% endif %}>Prix croissant</option>
+      <option value="-prix" {% if tri == "-prix" %}selected{% endif %}>Prix décroissant</option>
+      <option value="stock" {% if tri == "stock" %}selected{% endif %}>Stock croissant</option>
+      <option value="-stock" {% if tri == "-stock" %}selected{% endif %}>Stock décroissant</option>
+      <option value="recent" {% if tri == "recent" %}selected{% endif %}>Plus récents</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Filtrer</button></div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+  <thead><tr><th>Photo</th><th>Médicament</th><th>Catégorie</th><th>Prix de vente</th><th>Stock</th><th>Statut</th><th></th></tr></thead>
+  <tbody>
+  {% for m in page %}
+    <tr>
+      <td>{% if m.photo %}<img src="{{ m.photo.url }}" alt="{{ m.nom_commercial }}" width="48" height="48" class="rounded" style="object-fit:cover">{% endif %}</td>
+      <td><a href="{% url 'medicaments:detail' m.pk %}">{{ m.nom_commercial }}</a><br><small class="text-muted">{{ m.forme }} {{ m.dosage }}</small></td>
+      <td>{{ m.categorie.nom }}</td>
+      <td>{{ m.prix_vente|floatformat:2 }} Ar</td>
+      <td>
+        {% if m.stock_calcule == 0 %}<span class="badge text-bg-danger">Rupture</span>
+        {% elif m.stock_calcule <= m.seuil_alerte %}<span class="badge text-bg-warning">{{ m.stock_calcule }} (faible)</span>
+        {% else %}<span class="badge text-bg-success">{{ m.stock_calcule }}</span>{% endif %}
+      </td>
+      <td>{% if m.actif %}<span class="badge text-bg-success">Actif</span>{% else %}<span class="badge text-bg-secondary">Archivé</span>{% endif %}</td>
+      <td class="text-end">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'medicaments:detail' m.pk %}">Voir</a>
+        {% if perms.medicaments.change_medicament %}<a class="btn btn-sm btn-outline-primary" href="{% url 'medicaments:modifier' m.pk %}">Modifier</a>{% endif %}
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted">Aucun médicament trouvé.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "stock/_pagination.html" %}
+{% endblock %}

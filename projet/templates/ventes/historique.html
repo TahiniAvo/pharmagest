@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titre %}Historique des ventes{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Historique des ventes</h1>
+</div>
+
+<form method="get" class="card card-body mb-3">
+  <div class="row g-2 align-items-end">
+    {% for champ in filtre %}
+      <div class="col-md-3">
+        <label class="form-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+        {{ champ }}
+      </div>
+    {% endfor %}
+    <div class="col-md-3">
+      <button class="btn btn-primary" type="submit">Rechercher</button>
+      <a class="btn btn-outline-secondary" href="{% url 'ventes:historique' %}">Effacer</a>
+    </div>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>N°</th><th>Date</th><th>Client</th><th>Vendeur</th><th>Statut</th>
+        <th class="text-end">Total</th><th class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for vente in page %}
+        <tr>
+          <td><strong>{{ vente.numero }}</strong></td>
+          <td>{{ vente.date_vente|date:"d/m/Y H:i" }}</td>
+          <td>{{ vente.client|default:"Client comptoir" }}</td>
+          <td>{{ vente.utilisateur }}</td>
+          <td>{{ vente.get_statut_display }}</td>
+          <td class="text-end">{{ vente.total|floatformat:2 }} Ar</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'ventes:detail' vente.pk %}">Détails</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'ventes:recu' vente.pk %}" target="_blank">Reçu</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="text-center text-muted">Aucune vente enregistrée.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% include "stock/_pagination.html" with parametres=parametres_get %}
+{% endblock %}

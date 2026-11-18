@@ -1,0 +1,18 @@
+{% extends "base_connexion.html" %}
+{% block titre %}Connexion{% endblock %}
+{% block contenu %}
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
+    {% endif %}
+    {% include "composants/_champ.html" with champ=form.username %}
+    {% include "composants/_champ.html" with champ=form.password %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+  </form>
+  {% url 'utilisateurs:reinitialisation' as url_reinitialisation %}
+  {% if url_reinitialisation %}
+    <p class="text-center mt-3 mb-0"><a href="{{ url_reinitialisation }}">Mot de passe oublié ?</a></p>
+  {% endif %}
+{% endblock %}

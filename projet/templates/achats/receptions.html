@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titre %}Réceptions{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Historique des réceptions</h1>
+<table class="table table-striped align-middle">
+  <thead><tr><th>N°</th><th>Commande</th><th>Fournisseur</th><th>Date</th><th>Reçue par</th><th></th></tr></thead>
+  <tbody>
+  {% for r in page %}
+    <tr><td>{{ r.numero }}</td><td>{{ r.commande.numero }}</td><td>{{ r.commande.fournisseur.nom }}</td><td>{{ r.date_reception|date:"d/m/Y" }}</td>
+      <td>{{ r.recu_par }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'achats:reception_detail' r.pk %}">Voir</a></td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted">Aucune réception.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "stock/_pagination.html" %}
+<a href="{% url 'achats:liste' %}">&larr; Retour aux commandes</a>
+{% endblock %}

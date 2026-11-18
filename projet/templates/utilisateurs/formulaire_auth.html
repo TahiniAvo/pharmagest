@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block contenu %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">{{ titre }}</h1>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "coeur/_formulaire.html" with form=form %}
+          {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+          <button type="submit" class="btn btn-success w-100">{{ bouton }}</button>
+        </form>
+        {% if lien_oubli %}
+          <p class="text-center mt-3 mb-0"><a href="{% url 'utilisateurs:reinitialisation' %}">Mot de passe oublié ?</a></p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titre %}Retour - vente {{ vente.numero }}{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Retour sur la vente {{ vente.numero }}</h1>
+<form method="post">
+  {% csrf_token %}
+  {% if formulaire.non_field_errors %}<div class="alert alert-danger">{{ formulaire.non_field_errors }}</div>{% endif %}
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Médicament</th><th>Lot</th><th>Prix</th><th>Retournable</th>
+      <th style="width:110px">Qté à retourner</th><th>Remettre en stock ?</th></tr></thead>
+    <tbody>
+    {% for c in formulaire.lignes_champs %}
+      <tr>
+        <td>{{ c.ligne.medicament.nom_commercial }}</td>
+        <td>{{ c.ligne.lot.numero_lot }}</td>
+        <td>{{ c.ligne.prix_unitaire|floatformat:2 }}</td>
+        <td>{{ c.restante }}</td>
+        <td>{{ c.quantite }}{% for e in c.quantite.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+        <td>{{ c.stock }} <small class="text-muted">produit intact et lot valide</small></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label class="form-label">{{ formulaire.motif.label }}</label>{{ formulaire.motif }}
+      {% for e in formulaire.motif.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="col-md-3 mb-3">
+      <label class="form-label">{{ formulaire.mode_remboursement.label }}</label>{{ formulaire.mode_remboursement }}
+    </div>
+    <div class="col-md-3 mb-3">
+      <label class="form-label">{{ formulaire.montant_rembourse.label }}</label>{{ formulaire.montant_rembourse }}
+      <div class="form-text">{{ formulaire.montant_rembourse.help_text }}</div>
+      {% for e in formulaire.montant_rembourse.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+  <div class="alert alert-info small">
+    Un produit périmé ou d'un lot bloqué ne peut pas être remis en stock.
+    Les remboursements mobile money ou autres sont <strong>enregistrés ici</strong> mais
+    exécutés par la pharmacie auprès de l'opérateur.
+  </div>
+  <button class="btn btn-warning">Enregistrer le retour</button>
+  <a class="btn btn-outline-secondary" href="{% url 'ventes:detail' vente.pk %}">Annuler</a>
+</form>
+{% endblock %}

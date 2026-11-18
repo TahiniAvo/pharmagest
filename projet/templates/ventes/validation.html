@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titre %}Validation de la vente{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Validation de la vente</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <table class="table table-sm">
+      <thead><tr><th>Article</th><th>Qté</th><th class="text-end">Prix</th><th class="text-end">Sous-total</th></tr></thead>
+      <tbody>
+      {% for l in lignes %}
+        <tr><td>{{ l.medicament.nom_commercial }}</td><td>{{ l.quantite }}</td>
+            <td class="text-end">{{ l.prix_unitaire|floatformat:2 }}</td>
+            <td class="text-end">{{ l.sous_total|floatformat:2 }}</td></tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr class="fw-bold fs-5"><td colspan="3">Total à payer</td>
+        <td class="text-end">{{ total|floatformat:2 }} Ar</td></tr></tfoot>
+    </table>
+    <a href="{% url 'ventes:caisse' %}" class="btn btn-outline-secondary">Retour à la caisse</a>
+  </div>
+
+  <div class="col-lg-6">
+    <form method="post" class="card card-body"
+          onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+      {% csrf_token %}
+      {{ formulaire.cle_unicite }}
+      {% if formulaire.non_field_errors %}
+        <div class="alert alert-danger">{{ formulaire.non_field_errors }}</div>
+      {% endif %}
+      {% for champ in formulaire.visible_fields %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+          {{ champ }}
+          {% if champ.help_text %}<div class="form-text">{{ champ.help_text }}</div>{% endif %}
+          {% for erreur in champ.errors %}<div class="text-danger small">{{ erreur }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="alert alert-info small">
+        Les paiements autres qu'en espèces restent <strong>« en attente »</strong>
+        jusqu'à vérification par une personne habilitée.
+      </div>
+      <button type="submit" class="btn btn-success">Confirmer la vente</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

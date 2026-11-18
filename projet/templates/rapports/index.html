@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titre %}Rapports PDF{% endblock %}
+
+{% block contenu %}
+<h1 class="h3 mb-3">Rapports PDF</h1>
+<p class="text-muted">
+  Les reçus, factures, bons de commande, de réception et de retour se téléchargent depuis la page
+  de détail de l'opération concernée.
+</p>
+
+<form method="get" class="card border-0 shadow-sm">
+  <div class="card-body">
+    {{ formulaire.non_field_errors }}
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="{{ formulaire.debut.id_for_label }}">Du</label>
+        {{ formulaire.debut }}{{ formulaire.debut.errors }}
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label" for="{{ formulaire.fin.id_for_label }}">Au</label>
+        {{ formulaire.fin }}{{ formulaire.fin.errors }}
+      </div>
+      <div class="col-12 col-md-3">
+        <label class="form-label" for="id_jours">Péremption dans (jours)</label>
+        <input type="number" class="form-control" id="id_jours" name="jours" min="1" max="1095" value="{{ delai_peremption }}">
+      </div>
+    </div>
+
+    <hr>
+    <div class="d-flex flex-wrap gap-2">
+      {% if perms.ventes.view_vente %}
+        <button type="submit" class="btn btn-primary" formaction="{% url 'rapports:rapport_ventes_pdf' %}" formtarget="_blank">
+          <i class="bi bi-receipt"></i> Rapport des ventes
+        </button>
+      {% endif %}
+      {% if perms.achats.view_commandeachat %}
+        <button type="submit" class="btn btn-primary" formaction="{% url 'rapports:rapport_achats_pdf' %}" formtarget="_blank">
+          <i class="bi bi-cart-check"></i> Rapport des achats
+        </button>
+      {% endif %}
+      {% if perms.medicaments.view_medicament %}
+        <button type="submit" class="btn btn-outline-primary" formaction="{% url 'rapports:rapport_stock_pdf' %}" formtarget="_blank">
+          <i class="bi bi-boxes"></i> Rapport de stock
+        </button>
+      {% endif %}
+      {% if perms.stock.view_lotstock %}
+        <button type="submit" class="btn btn-outline-primary" formaction="{% url 'rapports:rapport_peremption_pdf' %}" formtarget="_blank">
+          <i class="bi bi-hourglass-split"></i> Produits proches de la péremption
+        </button>
+      {% endif %}
+    </div>
+    {% if not perms.ventes.view_vente and not perms.achats.view_commandeachat and not perms.medicaments.view_medicament and not perms.stock.view_lotstock %}
+      {% include "composants/_etat_vide.html" with icone="bi-lock" message="Aucun rapport n'est disponible pour votre profil." %}
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

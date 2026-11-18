@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titre %}{{ retour.numero }}{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">{{ retour.get_type_retour_display }} {{ retour.numero }}</h1>
+<p class="mb-1"><strong>Vente d'origine :</strong>
+  <a href="{% url 'ventes:detail' retour.vente.pk %}">{{ retour.vente.numero }}</a></p>
+<p class="mb-1"><strong>Date :</strong> {{ retour.date_retour|date:"d/m/Y H:i" }}</p>
+<p class="mb-1"><strong>Responsable :</strong> {{ retour.utilisateur }}</p>
+<p class="mb-3"><strong>Motif :</strong> {{ retour.motif }}</p>
+<table class="table table-sm">
+  <thead><tr><th>Médicament</th><th>Lot</th><th>Qté</th><th class="text-end">Prix</th>
+    <th class="text-end">Sous-total</th><th>Remis en stock</th></tr></thead>
+  <tbody>
+  {% for l in lignes %}
+    <tr><td>{{ l.ligne_vente.medicament.nom_commercial }}</td><td>{{ l.ligne_vente.lot.numero_lot }}</td>
+        <td>{{ l.quantite }}</td><td class="text-end">{{ l.prix_unitaire|floatformat:2 }}</td>
+        <td class="text-end">{{ l.sous_total|floatformat:2 }}</td>
+        <td>{% if l.remis_en_stock %}Oui{% else %}Non{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p><strong>Valeur retournée :</strong> {{ retour.montant_total|floatformat:2 }} Ar -
+   <strong>Remboursement :</strong> {{ retour.montant_rembourse|floatformat:2 }} Ar
+   ({{ retour.get_mode_remboursement_display }})</p>
+<a href="{% url 'ventes:liste_retours' %}" class="btn btn-link">&larr; Retours</a>
+{% endblock %}

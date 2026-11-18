@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titre %}{{ medicament.nom_commercial }}{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <h1 class="h3">{{ medicament.nom_commercial }} {{ medicament.dosage }}
+    {% if not medicament.actif %}<span class="badge text-bg-secondary">Archivé</span>{% endif %}</h1>
+  <div class="d-flex gap-2">
+    {% if perms.medicaments.change_medicament %}
+      <a class="btn btn-primary" href="{% url 'medicaments:modifier' medicament.pk %}">Modifier</a>
+      {% if not medicament.actif %}
+        <form method="post" action="{% url 'medicaments:reactiver' medicament.pk %}">{% csrf_token %}<button class="btn btn-success">Réactiver</button></form>
+      {% endif %}
+    {% endif %}
+    {% if perms.medicaments.delete_medicament and medicament.actif %}
+      <form method="post" action="{% url 'medicaments:supprimer' medicament.pk %}"
+            onsubmit="return confirm('Supprimer ce médicament ? S\'il a un historique, il sera archivé.')">{% csrf_token %}
+        <button class="btn btn-outline-danger">Supprimer / archiver</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">{% if medicament.photo %}<img src="{{ medicament.photo.url }}" alt="{{ medicament.nom_commercial }}" class="img-fluid rounded border">{% else %}<div class="border rounded p-5 text-center text-muted">Pas de photo</div>{% endif %}</div>
+  <div class="col-md-9">
+    <table class="table table-sm">
+      <tr><th>Dénomination générique</th><td>{{ medicament.denomination_generique|default:"—" }}</td></tr>
+      <tr><th>Catégorie</th><td>{{ medicament.categorie.nom }}</td></tr>
+      <tr><th>Forme</th><td>{{ medicament.forme }}</td></tr>
+      <tr><th>Laboratoire</th><td>{{ medicament.laboratoire|default:"—" }}</td></tr>
+      <tr><th>Code-barres</th><td>{{ medicament.code_barres|default:"—" }}</td></tr>
+      <tr><th>Prix d'achat / vente</th><td>{{ medicament.prix_achat|floatformat:2 }} Ar / {{ medicament.prix_vente|floatformat:2 }} Ar</td></tr>
+      <tr><th>Seuil d'alerte</th><td>{{ medicament.seuil_alerte }}</td></tr>
+      <tr><th>Stock disponible (vendable)</th><td><strong>{{ stock }}</strong></td></tr>
+    </table>
+  </div>
+</div>
+
+<h2 class="h5">Lots</h2>
+<table class="table table-sm table-striped">
+  <thead><tr><th>Lot</th><th>Péremption</th><th>Reçu</th><th>Restant</th><th>État</th></tr></thead>
+  <tbody>
+  {% for lot in lots %}<tr><td>{{ lot.numero_lot }}</td><td>{{ lot.date_peremption|date:"d/m/Y" }}</td><td>{{ lot.quantite_recue }}</td><td>{{ lot.quantite_restante }}</td>
+    <td><span class="badge text-bg-{{ lot.etat_classe }}">{{ lot.etat_libelle }}</span></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-muted text-center">Aucun lot.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2 class="h5 mt-4">Derniers mouvements</h2>
+<table class="table table-sm">
+  <thead><tr><th>Date</th><th>Type</th><th>Lot</th><th>Quantité</th><th>Utilisateur</th></tr></thead>
+  <tbody>
+  {% for m in mouvements %}<tr><td>{{ m.date_mouvement|date:"d/m/Y H:i" }}</td><td>{{ m.get_type_mouvement_display }}</td><td>{{ m.lot.numero_lot }}</td><td>{{ m.quantite }}</td><td>{{ m.utilisateur }}</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-muted text-center">Aucun mouvement.</td></tr>{% endfor %}
+  </tbody>
+</table>
+
+<h2 class="h5 mt-4">Derniers achats</h2>
+<table class="table table-sm">
+  <thead><tr><th>Commande</th><th>Fournisseur</th><th>Commandé</th><th>Reçu</th><th>Prix d'achat</th></tr></thead>
+  <tbody>
+  {% for l in achats %}<tr><td><a href="{% url 'achats:detail' l.commande.pk %}">{{ l.commande.numero }}</a></td><td>{{ l.commande.fournisseur.nom }}</td>
+    <td>{{ l.quantite_commandee }}</td><td>{{ l.quantite_recue }}</td><td>{{ l.prix_achat_unitaire|floatformat:2 }} Ar</td></tr>
+  {% empty %}<tr><td colspan="5" class="text-muted text-center">Aucun achat.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

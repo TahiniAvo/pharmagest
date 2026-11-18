@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titre %}{{ client.nom }}{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <h1 class="h3">{{ client.nom }}
+    {% if client.actif %}<span class="badge text-bg-success">Actif</span>{% else %}<span class="badge text-bg-secondary">Inactif</span>{% endif %}</h1>
+  <div class="d-flex gap-2">
+    {% if perms.clients.change_client %}
+      <a class="btn btn-primary" href="{% url 'clients:modifier' client.pk %}">Modifier</a>
+      <form method="post" action="{% url 'clients:basculer' client.pk %}">{% csrf_token %}
+        <button class="btn btn-outline-warning">{% if client.actif %}Désactiver{% else %}Activer{% endif %}</button></form>
+    {% endif %}
+    {% if perms.clients.delete_client %}
+      <form method="post" action="{% url 'clients:supprimer' client.pk %}" onsubmit="return confirm('Supprimer ce client ?')">{% csrf_token %}
+        <button class="btn btn-outline-danger">Supprimer</button></form>
+    {% endif %}
+  </div>
+</div>
+<p>Téléphone : {{ client.telephone|default:"—" }}<br>Adresse : {{ client.adresse|default:"—" }}</p>
+
+<h2 class="h5 mt-4">Historique des ventes</h2>
+<table class="table table-sm table-striped">
+  <thead><tr><th>N°</th><th>Date</th><th>Total</th></tr></thead>
+  <tbody>
+  {% for v in ventes %}<tr><td>{{ v.numero }}</td><td>{{ v.date_vente|date:"d/m/Y H:i" }}</td><td>{{ v.montant_total|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="3" class="text-center text-muted">Aucune vente.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

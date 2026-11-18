@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titre %}Commande {{ commande.numero }}{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <h1 class="h3">Commande {{ commande.numero }}
+    <span class="badge text-bg-{% if commande.statut == 'brouillon' %}secondary{% elif commande.statut == 'commandee' %}primary{% elif commande.statut == 'partielle' %}warning{% elif commande.statut == 'recue' %}success{% else %}danger{% endif %}">{{ commande.get_statut_display }}</span></h1>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if perms.achats.view_commandeachat %}
+      <a class="btn btn-outline-secondary" href="{% url 'rapports:bon_commande_pdf' commande.pk %}" target="_blank">Bon de commande PDF</a>
+    {% endif %}
+    {% if commande.statut == "brouillon" %}
+      {% if perms.achats.change_commandeachat %}
+        <a class="btn btn-outline-primary" href="{% url 'achats:modifier' commande.pk %}">Modifier</a>
+        <form method="post" action="{% url 'achats:confirmer' commande.pk %}">{% csrf_token %}<button class="btn btn-primary">Valider la commande</button></form>
+      {% endif %}
+      {% if perms.achats.delete_commandeachat %}
+        <form method="post" action="{% url 'achats:supprimer' commande.pk %}" onsubmit="return confirm('Supprimer ce brouillon ?')">{% csrf_token %}<button class="btn btn-outline-danger">Supprimer</button></form>
+      {% endif %}
+    {% endif %}
+    {% if commande.statut == "commandee" or commande.statut == "partielle" %}
+      {% if perms.achats.add_receptionachat %}<a class="btn btn-success" href="{% url 'achats:reception_creer' commande.pk %}">Réceptionner</a>{% endif %}
+    {% endif %}
+    {% if commande.statut == "brouillon" or commande.statut == "commandee" %}
+      {% if perms.achats.change_commandeachat %}
+        <form method="post" action="{% url 'achats:annuler' commande.pk %}" onsubmit="return confirm('Annuler cette commande ?')">{% csrf_token %}<button class="btn btn-outline-danger">Annuler</button></form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<p>Fournisseur : <a href="{% url 'fournisseurs:detail' commande.fournisseur.pk %}">{{ commande.fournisseur.nom }}</a><br>
+   Créée le {{ commande.date_creation|date:"d/m/Y" }}{% if commande.note %}<br>Note : {{ commande.note }}{% endif %}</p>
+
+<table class="table table-striped align-middle">
+  <thead><tr><th>Médicament</th><th>Prix unitaire</th><th>Commandé</th><th>Reçu</th><th>Reste</th><th>Sous-total</th></tr></thead>
+  <tbody>
+  {% for l in lignes %}<tr><td>{{ l.medicament.nom_commercial }} {{ l.medicament.dosage }}</td><td>{{ l.prix_achat_unitaire|floatformat:2 }} Ar</td>
+    <td>{{ l.quantite_commandee }}</td><td>{{ l.quantite_recue }}</td><td>{{ l.reste }}</td><td>{{ l.sous_total|floatformat:2 }} Ar</td></tr>{% endfor %}
+  </tbody>
+  <tfoot><tr><th colspan="5" class="text-end">Total</th><th>{{ commande.total_calcule|floatformat:2 }} Ar</th></tr></tfoot>
+</table>
+
+<h2 class="h5 mt-4">Réceptions</h2>
+<table class="table table-sm">
+  <thead><tr><th>N°</th><th>Date</th><th>Reçue par</th><th></th></tr></thead>
+  <tbody>
+  {% for r in receptions %}<tr><td>{{ r.numero }}</td><td>{{ r.date_reception|date:"d/m/Y" }}</td><td>{{ r.recu_par }}</td>
+    <td class="text-end">{% if perms.achats.view_receptionachat %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'achats:reception_detail' r.pk %}">Voir</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-muted">Aucune réception.</td></tr>{% endfor %}
+  </tbody>
+</table>
+<a href="{% url 'achats:liste' %}">&larr; Retour à la liste</a>
+{% endblock %}
