@@ -1,0 +1,10 @@
+Bonjour {{ user.get_full_name|default:user.username }},
+
+Vous avez demandé la réinitialisation de votre mot de passe PharmaGest.
+Cliquez sur le lien ci-dessous pour choisir un nouveau mot de passe :
+
+{{ protocol }}://{{ domain }}{% url 'utilisateurs:reinitialisation_confirmation' uidb64=uid token=token %}
+
+Votre identifiant : {{ user.get_username }}
+
+Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
