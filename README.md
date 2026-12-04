@@ -22,4 +22,4 @@ python projet/manage.py runserver
 ",
 
 
-Le projet est dans le dossier `projet`. Il y a aussi un dossier `livrables` avec la documentation de conception.
+Le projet est dans le dossier projet. Il y a aussi un dossier livrables avec la documentation de conception et un dossier db_documentation pour les requetes SQL.
